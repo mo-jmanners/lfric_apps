@@ -53,7 +53,7 @@ module init_ancils_mod
                                              easyaerosol_sw,            &
                                              easyaerosol_lw,            &
                                              murk_prognostic
-  use socrates_init_mod,              only : n_sw_band, n_lw_band
+  use socrates_init_mod,              only : n_swaer_band, n_lwaer_band
   use jules_surface_config_mod,       only : l_vary_z0m_soil, l_urban2t
   use jules_sea_seaice_config_mod,    only : amip_ice_thick
   use jules_radiation_config_mod,     only : l_sea_alb_var_chl, l_albedo_obs
@@ -697,7 +697,7 @@ contains
                                        pop_freq="five_days")
        call setup_ancil_field("easy_asymmetry_sw", depository, ancil_fields,   &
                            mesh, twod_mesh,                                    &
-                           ndata=n_sw_band, ndata_first=.true.,&
+                           ndata=n_swaer_band, ndata_first=.true.,&
                            time_axis=easy_asymmetry_sw_time_axis)   ! 3-D
        call ancil_times_list%insert_item(easy_asymmetry_sw_time_axis)
 
@@ -708,7 +708,7 @@ contains
                                        pop_freq="five_days")
        call setup_ancil_field("easy_absorption_sw", depository, ancil_fields,  &
                            mesh, twod_mesh,                                    &
-                           ndata=n_sw_band, ndata_first=.true.,                &
+                           ndata=n_swaer_band, ndata_first=.true.,                &
                            time_axis=easy_absorption_sw_time_axis)   ! 3-D
        call ancil_times_list%insert_item(easy_absorption_sw_time_axis)
 
@@ -719,7 +719,7 @@ contains
                                        pop_freq="five_days")
        call setup_ancil_field("easy_extinction_sw", depository, ancil_fields,  &
                            mesh, twod_mesh,                                    &
-                           ndata=n_sw_band, ndata_first=.true.,&
+                           ndata=n_swaer_band, ndata_first=.true.,&
                            time_axis=easy_extinction_sw_time_axis)   ! 3-D
        call ancil_times_list%insert_item(easy_extinction_sw_time_axis)
     endif ! easyaerosol_sw
@@ -732,7 +732,7 @@ contains
                                        pop_freq="five_days")
        call setup_ancil_field("easy_asymmetry_lw", depository, ancil_fields,   &
                            mesh, twod_mesh,                                    &
-                           ndata=n_lw_band, ndata_first=.true.,&
+                           ndata=n_lwaer_band, ndata_first=.true.,&
                            time_axis=easy_asymmetry_lw_time_axis)   ! 3-D
        call ancil_times_list%insert_item(easy_asymmetry_lw_time_axis)
 
@@ -743,7 +743,7 @@ contains
                                        pop_freq="five_days")
        call setup_ancil_field("easy_absorption_lw", depository, ancil_fields,   &
                            mesh, twod_mesh,                                    &
-                           ndata=n_lw_band, ndata_first=.true.,&
+                           ndata=n_lwaer_band, ndata_first=.true.,&
                            time_axis=easy_absorption_lw_time_axis)   ! 3-D
        call ancil_times_list%insert_item(easy_absorption_lw_time_axis)
        call easy_extinction_lw_time_axis%initialise("easy_extinction_lw_time", &
@@ -754,7 +754,7 @@ contains
     ! LW EXTINCTION
        call setup_ancil_field("easy_extinction_lw", depository, ancil_fields,   &
                            mesh, twod_mesh,                                    &
-                           ndata=n_lw_band, ndata_first=.true.,&
+                           ndata=n_lwaer_band, ndata_first=.true.,&
                            time_axis=easy_extinction_lw_time_axis)   ! 3-D
        call ancil_times_list%insert_item(easy_extinction_lw_time_axis)
     endif ! easyaerosol_lw

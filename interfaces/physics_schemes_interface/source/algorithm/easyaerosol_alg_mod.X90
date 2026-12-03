@@ -24,7 +24,7 @@ module easyaerosol_alg_mod
   use io_config_mod,                   only: use_xios_io, write_diag
   use aerosol_config_mod,              only: easyaerosol_sw, easyaerosol_lw, &
                                              n_radaer_step
-  use socrates_init_mod,               only: n_sw_band, n_lw_band
+  use socrates_init_mod,               only: n_swaer_band, n_lwaer_band
   use easyaerosol_diags_mod,           only: easyaerosol_diags
   use um_physics_init_mod,             only: n_radaer_mode, mode_dimen
   use radiation_config_mod,            only: n_radstep
@@ -147,7 +147,7 @@ contains
     call invoke( easyaerosol_sw_kernel_type(                                   &
                                      n_radaer_mode,                            &
                                      n_radaer_step,                            &
-                                     n_sw_band,                                &
+                                     n_swaer_band,                             &
                                      aer_sw_absorption,                        &
                                      aer_sw_scattering,                        &
                                      aer_sw_asymmetry,                         &
@@ -167,7 +167,7 @@ contains
                                    aer_mix_ratio,                              &
                                    rho_in_wth,                                 &
                                    'sw',                                       &
-                                   n_sw_band )
+                                   n_swaer_band )
     end if
 
   end subroutine easyaerosol_sw_alg
@@ -214,7 +214,7 @@ contains
     !
     call invoke( easyaerosol_lw_kernel_type(                                   &
                                      n_radaer_mode,                            &
-                                     n_lw_band,                                &
+                                     n_lwaer_band,                             &
                                      aer_lw_absorption,                        &
                                      aer_lw_scattering,                        &
                                      aer_lw_asymmetry,                         &
@@ -234,7 +234,7 @@ contains
                                aer_mix_ratio,                                  &
                                rho_in_wth,                                     &
                                'lw',                                           &
-                               n_lw_band )
+                               n_lwaer_band )
     end if
 
   end subroutine easyaerosol_lw_alg

@@ -37,6 +37,16 @@ real(r_def), allocatable, target :: &
 real(r_def), allocatable, target :: &
   lwinc_wavelength_short(:), lwinc_wavelength_long(:)
 
+integer(i_def) :: n_swaer_band, n_lwaer_band
+integer(i_def), allocatable, target :: swaer_n_band_exclude(:)
+integer(i_def), allocatable, target :: swaer_index_exclude(:, :)
+integer(i_def), allocatable, target :: lwaer_n_band_exclude(:)
+integer(i_def), allocatable, target :: lwaer_index_exclude(:, :)
+real(r_def), allocatable, target :: &
+  swaer_wavelength_short(:), swaer_wavelength_long(:)
+real(r_def), allocatable, target :: &
+  lwaer_wavelength_short(:), lwaer_wavelength_long(:)
+
 integer(i_def) :: n_pathway, sw_550nm, lw_11um
 
 integer(i_def) :: i_scatter_method_lw, i_scatter_method_lwinc
@@ -53,6 +63,10 @@ public :: socrates_init, &
   sw_wavelength_short, sw_wavelength_long, sw_weight_blue, &
   n_lw_band, lw_n_band_exclude, lw_index_exclude, &
   lw_wavelength_short, lw_wavelength_long, &
+  n_swaer_band, swaer_n_band_exclude, swaer_index_exclude, &
+  swaer_wavelength_short, swaer_wavelength_long, &
+  n_lwaer_band, lwaer_n_band_exclude, lwaer_index_exclude, &
+  lwaer_wavelength_short, lwaer_wavelength_long, &
   n_swinc_band, swinc_n_band_exclude, swinc_index_exclude, &
   swinc_wavelength_short, swinc_wavelength_long, swinc_weight_blue, &
   n_lwinc_band, lwinc_n_band_exclude, lwinc_index_exclude, &
@@ -69,6 +83,7 @@ subroutine socrates_init()
   use cosp_config_mod, only: l_cosp
   use radiation_config_mod, only: &
     spectral_file_sw, spectral_file_lw, mcica_data_file, &
+    spectral_file_swaer, spectral_file_lwaer, &
     scatter_method_lw, &
     scatter_method_lw_full, scatter_method_lw_none, &
     scatter_method_lw_approx, scatter_method_lw_hybrid, &
@@ -137,7 +152,7 @@ subroutine socrates_init()
     ip_cloud_entrapment_max, ip_cloud_entrapment_zero, &
     ip_droplet_re_default, ip_droplet_re_constant, ip_droplet_re_liu
   use socrates_set_spectrum, only: &
-    set_spectrum, get_spectrum, get_spectral_band, set_mcica
+    set_spectrum, get_spectrum, get_spectral_band, set_mcica, set_band_map
   use log_mod, only: log_event, log_scratch_space, LOG_LEVEL_INFO
 
   implicit none
@@ -199,86 +214,24 @@ subroutine socrates_init()
 
   ! Set constants in the socrates modules
   call set_socrates_constants()
-
+  n_spectral_files = 2
   if (l_inc_radstep) then
-    ! Read spectral files for incremental radiative timestepping
-    n_spectral_files = 4
-    call set_spectrum(                           &
-      n_instances      = n_spectral_files,       &
-      spectrum_name    = 'swinc',                &
-      spectral_file    = spectral_file_swinc,    &
-      l_cfc11          = l_cfc11,                &
-      l_cfc113         = l_cfc113,               &
-      l_cfc12          = l_cfc12,                &
-      l_ch4            = l_ch4,                  &
-      l_co             = l_co,                   &
-      l_co2            = l_co2,                  &
-      l_cs             = l_cs,                   &
-      l_h2             = l_h2,                   &
-      l_h2o            = l_h2o,                  &
-      l_hcfc22         = l_hcfc22,               &
-      l_hcn            = l_hcn,                  &
-      l_he             = l_he,                   &
-      l_hfc134a        = l_hfc134a,              &
-      l_k              = l_k,                    &
-      l_li             = l_li,                   &
-      l_n2             = l_n2,                   &
-      l_n2o            = l_n2o,                  &
-      l_na             = l_na,                   &
-      l_nh3            = l_nh3,                  &
-      l_o2             = l_o2,                   &
-      l_o3             = l_o3,                   &
-      l_rb             = l_rb,                   &
-      l_so2            = l_so2,                  &
-      l_tio            = l_tio,                  &
-      l_vo             = l_vo                    )
-    call get_spectrum(                           &
-      spectrum_name    = 'swinc',                &
-      n_band           = n_swinc_band,           &
-      n_band_exclude   = swinc_n_band_exclude,   &
-      index_exclude    = swinc_index_exclude,    &
-      wavelength_short = swinc_wavelength_short, &
-      wavelength_long  = swinc_wavelength_long,  &
-      weight_blue      = swinc_weight_blue )
-    call set_spectrum(                           &
-      spectrum_name    = 'lwinc',                &
-      spectral_file    = spectral_file_lwinc,    &
-      l_cfc11          = l_cfc11,                &
-      l_cfc113         = l_cfc113,               &
-      l_cfc12          = l_cfc12,                &
-      l_ch4            = l_ch4,                  &
-      l_co             = l_co,                   &
-      l_co2            = l_co2,                  &
-      l_cs             = l_cs,                   &
-      l_h2             = l_h2,                   &
-      l_h2o            = l_h2o,                  &
-      l_hcfc22         = l_hcfc22,               &
-      l_hcn            = l_hcn,                  &
-      l_he             = l_he,                   &
-      l_hfc134a        = l_hfc134a,              &
-      l_k              = l_k,                    &
-      l_li             = l_li,                   &
-      l_n2             = l_n2,                   &
-      l_n2o            = l_n2o,                  &
-      l_na             = l_na,                   &
-      l_nh3            = l_nh3,                  &
-      l_o2             = l_o2,                   &
-      l_o3             = l_o3,                   &
-      l_rb             = l_rb,                   &
-      l_so2            = l_so2,                  &
-      l_tio            = l_tio,                  &
-      l_vo             = l_vo                    )
-    call get_spectrum(                           &
-      spectrum_name    = 'lwinc',                &
-      n_band           = n_lwinc_band,           &
-      n_band_exclude   = lwinc_n_band_exclude,   &
-      index_exclude    = lwinc_index_exclude,    &
-      wavelength_short = lwinc_wavelength_short, &
-      wavelength_long  = lwinc_wavelength_long )
+    n_spectral_files = n_spectral_files + 2
+  end if
+  if (.not.( &
+    spectral_file_swaer == '' .or. &
+    spectral_file_swaer == spectral_file_sw) ) then
+    n_spectral_files = n_spectral_files + 1
+  end if
+  if (.not.( &
+    spectral_file_lwaer == '' .or. &
+    spectral_file_lwaer == spectral_file_lw) ) then
+    n_spectral_files = n_spectral_files + 1
   end if
 
   ! Read spectral files
   call set_spectrum(                        &
+    n_instances      = n_spectral_files,    &
     spectrum_name    = 'sw',                &
     spectral_file    = spectral_file_sw,    &
     l_cfc11          = l_cfc11,             &
@@ -380,6 +333,131 @@ subroutine socrates_init()
     call set_mcica(mcica_data_file, 'sw', 'lw')
     call log_event( 'Read MCICA data file.', LOG_LEVEL_INFO )
   end if
+
+
+  if (l_inc_radstep) then
+    ! Read spectral files for incremental radiative timestepping
+    call set_spectrum(                           &
+      spectrum_name    = 'swinc',                &
+      spectral_file    = spectral_file_swinc,    &
+      l_cfc11          = l_cfc11,                &
+      l_cfc113         = l_cfc113,               &
+      l_cfc12          = l_cfc12,                &
+      l_ch4            = l_ch4,                  &
+      l_co             = l_co,                   &
+      l_co2            = l_co2,                  &
+      l_cs             = l_cs,                   &
+      l_h2             = l_h2,                   &
+      l_h2o            = l_h2o,                  &
+      l_hcfc22         = l_hcfc22,               &
+      l_hcn            = l_hcn,                  &
+      l_he             = l_he,                   &
+      l_hfc134a        = l_hfc134a,              &
+      l_k              = l_k,                    &
+      l_li             = l_li,                   &
+      l_n2             = l_n2,                   &
+      l_n2o            = l_n2o,                  &
+      l_na             = l_na,                   &
+      l_nh3            = l_nh3,                  &
+      l_o2             = l_o2,                   &
+      l_o3             = l_o3,                   &
+      l_rb             = l_rb,                   &
+      l_so2            = l_so2,                  &
+      l_tio            = l_tio,                  &
+      l_vo             = l_vo                    )
+    call get_spectrum(                           &
+      spectrum_name    = 'swinc',                &
+      n_band           = n_swinc_band,           &
+      n_band_exclude   = swinc_n_band_exclude,   &
+      index_exclude    = swinc_index_exclude,    &
+      wavelength_short = swinc_wavelength_short, &
+      wavelength_long  = swinc_wavelength_long,  &
+      weight_blue      = swinc_weight_blue )
+    call set_spectrum(                           &
+      spectrum_name    = 'lwinc',                &
+      spectral_file    = spectral_file_lwinc,    &
+      l_cfc11          = l_cfc11,                &
+      l_cfc113         = l_cfc113,               &
+      l_cfc12          = l_cfc12,                &
+      l_ch4            = l_ch4,                  &
+      l_co             = l_co,                   &
+      l_co2            = l_co2,                  &
+      l_cs             = l_cs,                   &
+      l_h2             = l_h2,                   &
+      l_h2o            = l_h2o,                  &
+      l_hcfc22         = l_hcfc22,               &
+      l_hcn            = l_hcn,                  &
+      l_he             = l_he,                   &
+      l_hfc134a        = l_hfc134a,              &
+      l_k              = l_k,                    &
+      l_li             = l_li,                   &
+      l_n2             = l_n2,                   &
+      l_n2o            = l_n2o,                  &
+      l_na             = l_na,                   &
+      l_nh3            = l_nh3,                  &
+      l_o2             = l_o2,                   &
+      l_o3             = l_o3,                   &
+      l_rb             = l_rb,                   &
+      l_so2            = l_so2,                  &
+      l_tio            = l_tio,                  &
+      l_vo             = l_vo                    )
+    call get_spectrum(                           &
+      spectrum_name    = 'lwinc',                &
+      n_band           = n_lwinc_band,           &
+      n_band_exclude   = lwinc_n_band_exclude,   &
+      index_exclude    = lwinc_index_exclude,    &
+      wavelength_short = lwinc_wavelength_short, &
+      wavelength_long  = lwinc_wavelength_long )
+  end if
+
+
+  if (spectral_file_swaer == '' .or. &
+      spectral_file_swaer == spectral_file_sw) then
+    n_swaer_band           = n_sw_band
+    swaer_n_band_exclude   = sw_n_band_exclude
+    swaer_index_exclude    = sw_index_exclude
+    swaer_wavelength_short = sw_wavelength_short
+    swaer_wavelength_long  = sw_wavelength_long
+  else
+    ! Read spectral files for SW aerosol optical properties
+    call set_spectrum(                           &
+      spectrum_name    = 'swaer',                &
+      spectral_file    = spectral_file_swaer )
+    call get_spectrum(                           &
+      spectrum_name    = 'swaer',                &
+      n_band           = n_swaer_band,           &
+      n_band_exclude   = swaer_n_band_exclude,   &
+      index_exclude    = swaer_index_exclude,    &
+      wavelength_short = swaer_wavelength_short, &
+      wavelength_long  = swaer_wavelength_long )
+    call set_band_map(                           &
+      spectrum_name         = 'sw',              &
+      aerosol_spectrum_name = 'swaer' )
+  end if
+  if (spectral_file_lwaer == '' .or. &
+      spectral_file_lwaer == spectral_file_lw) then
+    n_lwaer_band           = n_lw_band
+    lwaer_n_band_exclude   = lw_n_band_exclude
+    lwaer_index_exclude    = lw_index_exclude
+    lwaer_wavelength_short = lw_wavelength_short
+    lwaer_wavelength_long  = lw_wavelength_long
+  else
+    ! Read spectral files for LW aerosol optical properties
+    call set_spectrum(                           &
+      spectrum_name    = 'lwaer',                &
+      spectral_file    = spectral_file_lwaer )
+    call get_spectrum(                           &
+      spectrum_name    = 'lwaer',                &
+      n_band           = n_lwaer_band,           &
+      n_band_exclude   = lwaer_n_band_exclude,   &
+      index_exclude    = lwaer_index_exclude,    &
+      wavelength_short = lwaer_wavelength_short, &
+      wavelength_long  = lwaer_wavelength_long )
+    call set_band_map(                           &
+      spectrum_name         = 'lw',              &
+      aerosol_spectrum_name = 'lwaer' )
+  end if
+
 
   ! LW scattering method
   select case (scatter_method_lw)

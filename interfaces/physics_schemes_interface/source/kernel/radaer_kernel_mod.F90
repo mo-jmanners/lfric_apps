@@ -357,12 +357,12 @@ subroutine radaer_code( nlayers,                                               &
   use constants_mod,                     only: r_def, i_def, r_um, i_um
   use aerosol_config_mod,                only: n_radaer_step,                  &
                                                l_ukca_radaer_sustrat
-  use socrates_init_mod,                 only: n_sw_band,                      &
-                                               sw_n_band_exclude,              &
-                                               sw_index_exclude,               &
-                                               n_lw_band,                      &
-                                               lw_n_band_exclude,              &
-                                               lw_index_exclude
+  use socrates_init_mod,                 only: n_swaer_band,                   &
+                                               swaer_n_band_exclude,           &
+                                               swaer_index_exclude,            &
+                                               n_lwaer_band,                   &
+                                               lwaer_n_band_exclude,           &
+                                               lwaer_index_exclude
 
   use um_physics_init_mod,               only: n_radaer_mode,                  &
                                                n_aer_mode_sw, n_aer_mode_lw
@@ -620,8 +620,8 @@ subroutine radaer_code( nlayers,                                               &
 
   ncp_max_x_nmodes = ncp_max * nmodes
 
-  npd_exclude_lw = SIZE( lw_index_exclude, 1 )
-  npd_exclude_sw = SIZE( sw_index_exclude, 1 )
+  npd_exclude_lw = SIZE( lwaer_index_exclude, 1 )
+  npd_exclude_sw = SIZE( swaer_index_exclude, 1 )
 
   ! Note that this is inverted compared to the UM
   ! This will be dealt with in ukca_radaer_band_average
@@ -648,12 +648,12 @@ subroutine radaer_code( nlayers,                                               &
   ! Allocation of arrays
 
   allocate( ukca_mode_mix_ratio( 1, nlayers, n_radaer_mode ) )
-  allocate( aer_lw_absorption_radaer( 1, nlayers, n_radaer_mode, n_lw_band ) )
-  allocate( aer_lw_scattering_radaer( 1, nlayers, n_radaer_mode, n_lw_band ) )
-  allocate( aer_lw_asymmetry_radaer( 1, nlayers, n_radaer_mode, n_lw_band ) )
-  allocate( aer_sw_absorption_radaer( 1, nlayers, n_radaer_mode, n_sw_band ) )
-  allocate( aer_sw_scattering_radaer( 1, nlayers, n_radaer_mode, n_sw_band ) )
-  allocate( aer_sw_asymmetry_radaer( 1, nlayers, n_radaer_mode, n_sw_band ) )
+  allocate( aer_lw_absorption_radaer( 1, nlayers, n_radaer_mode, n_lwaer_band ))
+  allocate( aer_lw_scattering_radaer( 1, nlayers, n_radaer_mode, n_lwaer_band ))
+  allocate( aer_lw_asymmetry_radaer( 1, nlayers, n_radaer_mode, n_lwaer_band ) )
+  allocate( aer_sw_absorption_radaer( 1, nlayers, n_radaer_mode, n_swaer_band ))
+  allocate( aer_sw_scattering_radaer( 1, nlayers, n_radaer_mode, n_swaer_band ))
+  allocate( aer_sw_asymmetry_radaer( 1, nlayers, n_radaer_mode, n_swaer_band ) )
   allocate( aod_ukca_all_modes( 1, npd_ukca_aod_wavel, n_ukca_mode ) )
   allocate( sod_ukca_all_modes( 1, npd_ukca_aod_wavel, n_ukca_mode ) )
   allocate( aaod_ukca_all_modes( 1, npd_ukca_aod_wavel, n_ukca_mode ) )
@@ -1351,12 +1351,12 @@ subroutine radaer_code( nlayers,                                               &
       ncp_max_x_nmodes,                                                        &
       n_radaer_mode,                                                           &
       ! Spectral Information
-      n_sw_band,                                                               &
-      n_lw_band,                                                               &
-      sw_n_band_exclude,                                                       &
-      lw_n_band_exclude,                                                       &
-      sw_index_exclude,                                                        &
-      lw_index_exclude,                                                        &
+      n_swaer_band,                                                            &
+      n_lwaer_band,                                                            &
+      swaer_n_band_exclude,                                                    &
+      lwaer_n_band_exclude,                                                    &
+      swaer_index_exclude,                                                     &
+      lwaer_index_exclude,                                                     &
       ! Actual array dimensions (input)
       n_ukca_mode,                                                             &
       n_ukca_cpnt,                                                             &
@@ -1429,7 +1429,7 @@ subroutine radaer_code( nlayers,                                               &
 
     ! Socrates arrays filled with MODE aerosol optical properties in bands
     i_rmode = 0
-    do i_band = 1, n_lw_band
+    do i_band = 1, n_lwaer_band
       ! Fill the radaer modes within this band
       do i_mode = 1, n_radaer_mode
         i_rmode = i_rmode + 1
@@ -1458,7 +1458,7 @@ subroutine radaer_code( nlayers,                                               &
         i_rmode = i_rmode + n_aer_mode_lw - n_radaer_mode
       end if
 
-    end do ! n_lw_band
+    end do ! n_lwaer_band
 
     ! Only calculate SW on lit points
     ! If superstepping (n_radaer_step>1) then need to calculate on all points
@@ -1466,7 +1466,7 @@ subroutine radaer_code( nlayers,                                               &
 
     ! Socrates arrays filled with MODE aerosol optical properties in bands
     i_rmode = 0
-    do i_band = 1, n_sw_band
+    do i_band = 1, n_swaer_band
 
       ! Fill the radaer modes within this band
       do i_mode = 1, n_radaer_mode
@@ -1512,7 +1512,7 @@ subroutine radaer_code( nlayers,                                               &
         i_rmode = i_rmode + n_aer_mode_sw - n_radaer_mode
       end if
 
-    end do ! n_sw_bands
+    end do ! n_swaer_bands
 
     !------------------------------------------------
     ! Now calculate aod and aaod for Aitken Soluble mode

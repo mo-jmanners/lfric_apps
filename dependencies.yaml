@@ -42,8 +42,8 @@ SimSys_Scripts:
     ref: 2026.11.1
 
 socrates:
-    source: git@github.com:MetOffice/socrates.git
-    ref: 2026.11.1
+    source: git@github.com:mo-jmanners/socrates.git
+    ref: 52_aer_map
 
 socrates-spectral:
     source: git@github.com:MetOffice/socrates-spectral.git

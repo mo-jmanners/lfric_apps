@@ -316,8 +316,8 @@ module um_physics_init_mod
                                  add_cgw_in => add_cgw,                       &
                                  cgw_scale_factor_in => cgw_scale_factor
 
-  use socrates_init_mod, only: n_sw_band,                                      &
-                               n_lw_band
+  use socrates_init_mod, only: n_swaer_band,                                   &
+                               n_lwaer_band
 
   use stochastic_physics_config_mod, only: use_random_parameters,              &
                                            rp_bl_a_ent_1,                      &
@@ -740,8 +740,8 @@ contains
 
     ! Initialisation of aerosol optical property fields
     mode_dimen   = max(  n_aer_mode_sw, n_aer_mode_lw, 1_i_def )
-    sw_band_mode = max( (n_aer_mode_sw*n_sw_band) , 1_i_def )
-    lw_band_mode = max( (n_aer_mode_lw*n_lw_band) , 1_i_def )
+    sw_band_mode = max( (n_aer_mode_sw*n_swaer_band) , 1_i_def )
+    lw_band_mode = max( (n_aer_mode_lw*n_lwaer_band) , 1_i_def )
 
     ! ----------------------------------------------------------------
     ! UM boundary layer scheme settings - contained in UM module bl_option_mod

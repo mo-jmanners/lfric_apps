@@ -24,12 +24,12 @@ module um_radaer_lut_init_mod
                                         prec_file
   use section_choice_config_mod, only : aerosol, &
                                         aerosol_um
-  use socrates_init_mod,         only : sw_wavelength_short, &
-                                        sw_wavelength_long,  &
-                                        lw_wavelength_short, &
-                                        lw_wavelength_long,  &
-                                        n_sw_band,           &
-                                        n_lw_band
+  use socrates_init_mod,         only : swaer_wavelength_short, &
+                                        swaer_wavelength_long,  &
+                                        lwaer_wavelength_short, &
+                                        lwaer_wavelength_long,  &
+                                        n_swaer_band,           &
+                                        n_lwaer_band
   use ukca_radaer_lut,           only : ip_ukca_lut_accum, ip_ukca_lut_coarse, &
                                         ip_ukca_lut_accnarrow,                 &
                                         ip_ukca_lut_cornarrow,                 &
@@ -102,13 +102,13 @@ contains
             call um_read_radaer_lut ( dummy_file, &
                                       ip_ukca_lut_supercoarse, ip_ukca_lut_sw )
 
-            call ukca_radaer_read_precalc( prec_file,                      &
-                                           real(sw_wavelength_short,r_um), &
-                                           real(sw_wavelength_long,r_um),  &
-                                           real(lw_wavelength_short,r_um), &
-                                           real(lw_wavelength_long,r_um),  &
-                                           n_sw_band,                      &
-                                           n_lw_band )
+            call ukca_radaer_read_precalc( prec_file,                         &
+                                           real(swaer_wavelength_short,r_um), &
+                                           real(swaer_wavelength_long,r_um),  &
+                                           real(lwaer_wavelength_short,r_um), &
+                                           real(lwaer_wavelength_long,r_um),  &
+                                           n_swaer_band,                      &
+                                           n_lwaer_band )
           end if
 
       end select
