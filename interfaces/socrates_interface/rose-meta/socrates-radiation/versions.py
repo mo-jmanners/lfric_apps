@@ -31,3 +31,15 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
+
+
+class vn33_t953(MacroUpgrade):
+    # Upgrade macro for #953 by James Manners
+
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t953"
+
+    def upgrade(self, config, meta_config=None):
+        self.add_setting(config, ["namelist:radiation", "spectral_file_lwaer"], "''")
+        self.add_setting(config, ["namelist:radiation", "spectral_file_swaer"], "''")
+        return config, self.reports

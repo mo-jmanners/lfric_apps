@@ -21,7 +21,7 @@ integer, parameter :: npd_type = 20
 ! Number of data types
 integer, parameter :: npd_scale_variable = 4
 ! Number of scaling variables
-integer, parameter :: npd_drop_type = 5
+integer, parameter :: npd_drop_type = 6
 ! Number of drop types
 integer, parameter :: npd_ice_type = 16
 ! Number of ice crystal types
